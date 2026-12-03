@@ -44,18 +44,34 @@ create table if not exists public.recordatorios (
   created_at timestamptz not null default now()
 );
 
+create table if not exists public.cotizaciones (
+  id uuid primary key default gen_random_uuid(),
+  cliente text not null,
+  detalle text,
+  moneda text not null default 'CRC' check (moneda in ('CRC','USD')),
+  monto numeric(18,2) not null,
+  fecha date not null,
+  estado text not null default 'pendiente' check (estado in ('pendiente','aceptada','rechazada')),
+  cita_id uuid references public.citas(id) on delete set null,
+  cxc_id uuid references public.cxc(id) on delete set null,
+  created_at timestamptz not null default now()
+);
+
 -- Seguridad: solo usuarios con sesión iniciada pueden leer y escribir.
 -- (Desactivá el registro público en Authentication → Sign In / Providers
 --  y creá los usuarios a mano, así solo entran las personas que vos invitás.)
 do $$
 declare t text;
 begin
-  foreach t in array array['citas','cxc','abonos','recordatorios'] loop
+  foreach t in array array['citas','cxc','abonos','recordatorios','cotizaciones'] loop
     execute format('alter table public.%I enable row level security', t);
     execute format('drop policy if exists "usuarios autenticados" on public.%I', t);
     execute format('create policy "usuarios autenticados" on public.%I for all to authenticated using (true) with check (true)', t);
   end loop;
 end $$;
 
+-- Permiso base sobre las tablas para los usuarios con sesión (los proyectos nuevos de Supabase no lo dan solo)
+grant select, insert, update, delete on public.citas, public.cxc, public.abonos, public.recordatorios, public.cotizaciones to authenticated;
+
 -- Cambios en tiempo real (lo que uno guarda le aparece a los demás sin recargar)
-alter publication supabase_realtime add table public.citas, public.cxc, public.abonos, public.recordatorios;
+alter publication supabase_realtime add table public.citas, public.cxc, public.abonos, public.recordatorios, public.cotizaciones;

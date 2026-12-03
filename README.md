@@ -26,7 +26,7 @@ App web personal para **agendar citas**, **llevar cuentas por cobrar con sus abo
 - «Distribuidora Sol abonó 100 mil» · «Abono de 50,000 a la factura 1234»
 - «¿Qué tengo hoy / mañana / esta semana?» · «¿Cuánto me deben?» · «¿Cuáles cuentas están vencidas?»
 
-Todo comando que crea algo abre el formulario ya lleno para **revisarlo antes de guardar**; nada se guarda solo.
+Si el comando se entiende bien (cliente, monto, fecha, etc.), **se guarda de una vez** y aparece un aviso con el botón **Deshacer**. Si falta o hay duda en algún dato, abre el formulario ya lleno indicando qué revisar. Este guardado automático se puede apagar en **Configuración → Comandos**.
 El dictado usa el reconocimiento de voz del navegador: funciona en **Chrome y Edge** (computadora y Android). En iPhone, usá el micrófono del teclado dentro del cuadro de comando.
 
 ---
@@ -88,6 +88,14 @@ En el celular: abrí el enlace en Chrome → menú ⋮ → **Agregar a pantalla 
 Cada cambio en `index.html` que subás (por la web con *Add file → Upload files*, o con `git push`) se publica solo en uno o dos minutos.
 
 ---
+
+## Novedades de la versión 3
+
+- **Estilo de app móvil:** tarjetas, barra de navegación abajo, cuadro de comando flotante y botón **+** para agregar a mano.
+- **Temas:** en **Configuración → Apariencia** se elige el color (verde, azul, morado, naranja, rosa, grafito) y el modo (automático, claro, oscuro). Se recuerda en cada dispositivo.
+- **Google Calendar:** cada cita y recordatorio tiene un botón que abre Google Calendar con el evento prellenado; solo hay que confirmar. No requiere permisos ni configuración.
+- **Comandos:** entiende frases como «para el día de mañana», «a fin de mes», «en la tarde», «3 pm»; los abonos encuentran la cuenta por nombre parcial del cliente y aceptan «pagó todo»; «recordame cobrarle a X el lunes» crea un recordatorio ligado a la cuenta.
+- **App instalable:** incluye `manifest.json` e íconos para instalarla desde Chrome.
 
 ## Límites conocidos
 

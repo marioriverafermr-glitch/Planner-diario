@@ -112,10 +112,28 @@ nav button.on{color:var(--acc);background:color-mix(in srgb,var(--acc) 12%,trans
 @media(max-width:600px){.row2{grid-template-columns:1fr}.kpis{grid-template-columns:1fr 1fr}.kpi.w{grid-column:1/-1}
  .ov{align-items:flex-end;padding:0}.dlg{width:100%;border-radius:24px 24px 0 0;max-height:92dvh;overflow-y:auto;padding-bottom:calc(20px + env(safe-area-inset-bottom))}
  .acts .btn{flex:1 1 auto}}
+/* v4 — cotizaciones, estilo transparente y fondo */
+[hidden]{display:none!important}
+.kpis{grid-template-columns:repeat(4,1fr)}
+.kpi.m b{font-size:clamp(15px,4.4vw,22px)}
+nav{grid-template-columns:repeat(5,1fr)}
+nav .sm{display:none}
+#bg{position:fixed;inset:0;z-index:-1;display:none;background-size:cover;background-position:center}
+:root[data-estilo=glass] #bg{display:block}
+:root[data-estilo=glass]{--card:light-dark(rgb(255 255 255/.64),rgb(16 20 28/.58));--panel:light-dark(rgb(255 255 255/.5),rgb(255 255 255/.1));--line:light-dark(rgb(255 255 255/.6),rgb(255 255 255/.16));--sh:0 1px 2px rgb(0 0 0/.06),0 10px 30px rgb(0 0 0/.16)}
+:root[data-estilo=glass] :is(.kpi,.item,.ib,.empty,.cmd form,nav,.hint,.dlg,.login,.seg button:not(.on),.btn:not(.pri)){-webkit-backdrop-filter:blur(26px) saturate(1.7);backdrop-filter:blur(26px) saturate(1.7);border:1px solid var(--line)}
+:root[data-estilo=glass] .dlg{background:light-dark(rgb(250 251 253/.86),rgb(18 22 30/.84))}
+:root[data-estilo=glass] .dock{background:none}
+:root[data-estilo=glass] .hero{box-shadow:0 12px 36px rgb(0 0 0/.25);border:1px solid rgb(255 255 255/.25)}
+:root[data-estilo=glass] :is(header h1,header .sub,main h2,main>p.sub){color:#fff;text-shadow:0 1px 10px rgb(0 0 0/.5)}
+.sw.fd{border-radius:14px;width:64px;background:var(--c) center/cover}
+@media(max-width:600px){.kpis{grid-template-columns:1fr 1fr}}
+@media(max-width:560px){nav .lg{display:none}nav .sm{display:inline}}
 </style>
-<script>try{const t=JSON.parse(localStorage.getItem('planner_tema'))||{},r=document.documentElement;if(t.modo&&t.modo!=='auto')r.dataset.theme=t.modo;if(t.acc&&t.acc!=='verde')r.dataset.acc=t.acc}catch(e){}</script>
+<script>try{const t=JSON.parse(localStorage.getItem('planner_tema'))||{},r=document.documentElement;if(t.modo&&t.modo!=='auto')r.dataset.theme=t.modo;if(t.acc&&t.acc!=='verde')r.dataset.acc=t.acc;if(t.estilo==='glass')r.dataset.estilo='glass'}catch(e){}</script>
 </head>
 <body>
+<div id="bg" aria-hidden="true"></div>
 <header>
   <div><h1 id="hoyTitulo">Hoy</h1><div class="sub" id="modo">Modo local</div></div>
   <div class="hbtns">
@@ -139,8 +157,9 @@ nav button.on{color:var(--acc);background:color-mix(in srgb,var(--acc) 12%,trans
   <nav id="tabs" aria-label="Secciones">
     <button data-v="hoy" class="on"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4v-6h-6v6H5a1 1 0 0 1-1-1z"/></svg><span>Hoy</span></button>
     <button data-v="agenda"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M8 3v4M16 3v4"/></svg><span>Agenda</span></button>
+    <button data-v="cot"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3h7l4 4v13a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zM14 3v4h4M9 12h6M9 16h4"/></svg><span class="lg">Cotizaciones</span><span class="sm">Cotiz.</span></button>
     <button data-v="cxc"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="6" width="18" height="13" rx="3"/><path d="M3 10h18M7 15h4"/></svg><span>Cobros</span></button>
-    <button data-v="rec"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15zM10 21h4"/></svg><span>Recordatorios</span></button>
+    <button data-v="rec"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15zM10 21h4"/></svg><span class="lg">Recordatorios</span><span class="sm">Avisos</span></button>
   </nav>
 </div>
 
@@ -159,7 +178,7 @@ const SUPABASE_URL = 'https://bioqxjdsojjndgeotwmh.supabase.co';
 const SUPABASE_ANON_KEY = 'sb_publishable_Z8QXm8J2ec2OTEh4oBy76w_L8os8-ER';
 /* ======================================= */
 
-const TABLES=['citas','cxc','abonos','recordatorios'];
+const TABLES=['citas','cxc','abonos','recordatorios','cotizaciones'];
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const pad=n=>String(n).padStart(2,'0');
@@ -175,7 +194,7 @@ const ls={get(k){try{return JSON.parse(localStorage.getItem(k))}catch{return nul
 const uid=()=>(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2));
 
 /* ---------- almacenamiento ---------- */
-let DB={citas:[],cxc:[],abonos:[],recordatorios:[]};
+let DB={citas:[],cxc:[],abonos:[],recordatorios:[],cotizaciones:[]};
 let sb=null;
 const cfg=ls.get('planner_cfg')||{};
 const URL_=SUPABASE_URL||cfg.url||'', KEY_=SUPABASE_ANON_KEY||cfg.key||'';
@@ -184,7 +203,7 @@ if(URL_&&KEY_&&window.supabase){try{sb=window.supabase.createClient(URL_,KEY_)}c
 const clean=r=>{const o={};for(const[k,v]of Object.entries(r))o[k]=(v===''?null:v);return o};
 const store={
   async load(){
-    if(!sb){DB=Object.assign({citas:[],cxc:[],abonos:[],recordatorios:[]},ls.get('planner_db')||{});return}
+    if(!sb){DB=Object.assign({citas:[],cxc:[],abonos:[],recordatorios:[],cotizaciones:[]},ls.get('planner_db')||{});return}
     for(const t of TABLES){const{data,error}=await sb.from(t).select('*');if(error)throw error;DB[t]=data}
   },
   async insert(t,row){
@@ -198,11 +217,30 @@ const store={
     const{error}=await sb.from(t).update(patch).eq('id',id);if(error)throw error;Object.assign(DB[t].find(r=>r.id===id),patch)
   },
   async remove(t,id){
-    if(!sb){DB[t]=DB[t].filter(r=>r.id!==id);if(t==='cxc')DB.abonos=DB.abonos.filter(a=>a.cxc_id!==id);ls.set('planner_db',DB);return}
-    const{error}=await sb.from(t).delete().eq('id',id);if(error)throw error;
-    DB[t]=DB[t].filter(r=>r.id!==id);if(t==='cxc')DB.abonos=DB.abonos.filter(a=>a.cxc_id!==id)
+    if(sb){const{error}=await sb.from(t).delete().eq('id',id);if(error)throw error}
+    DB[t]=DB[t].filter(r=>r.id!==id);
+    if(t==='cxc'){DB.abonos=DB.abonos.filter(a=>a.cxc_id!==id);DB.cotizaciones.forEach(q=>{if(q.cxc_id===id)q.cxc_id=null});DB.recordatorios.forEach(r=>{if(r.cxc_id===id)r.cxc_id=null})}
+    if(t==='citas')DB.cotizaciones.forEach(q=>{if(q.cita_id===id)q.cita_id=null});
+    if(!sb)ls.set('planner_db',DB)
   }
 };
+
+/* ---------- citas con monto: el monto vive en una cotización ligada a la cita ---------- */
+const cotDe=c=>DB.cotizaciones.find(q=>q.cita_id===c.id);
+async function crear(t,row){
+  if(t!=='citas')return store.insert(t,row);
+  const{monto,moneda,...cita}=row;const saved=await store.insert('citas',cita);
+  if(Number(monto)>0)await store.insert('cotizaciones',{cliente:cita.con_quien||cita.titulo,detalle:cita.titulo,moneda:moneda||'CRC',monto:Number(monto),fecha:cita.fecha,estado:'pendiente',cita_id:saved.id});
+  return saved;
+}
+async function actualizar(t,id,patch){
+  if(t!=='citas')return store.update(t,id,patch);
+  const{monto,moneda,...cita}=patch;await store.update('citas',id,cita);
+  if(!('monto' in patch))return;
+  const q=cotDe({id}),m=Number(monto),mo=moneda||'CRC';
+  if(q){if(m>0&&(m!==Number(q.monto)||mo!==q.moneda))await store.update('cotizaciones',q.id,{monto:m,moneda:mo})}
+  else if(m>0){const c=DB.citas.find(x=>x.id===id);await store.insert('cotizaciones',{cliente:c.con_quien||c.titulo,detalle:c.titulo,moneda:mo,monto:m,fecha:c.fecha,estado:'pendiente',cita_id:id})}
+}
 
 /* ---------- cálculos CxC ---------- */
 const abonado=c=>DB.abonos.filter(a=>a.cxc_id===c.id).reduce((s,a)=>s+Number(a.monto||0),0);
@@ -220,10 +258,11 @@ const totales=list=>{const t={CRC:0,USD:0};list.forEach(c=>t[c.moneda||'CRC']+=s
 
 /* ---------- formularios ---------- */
 const SCH={
- citas:{t:'Cita',f:[['titulo','Asunto','text',1],['con_quien','Con quién','text'],['fecha','Fecha','date',1],['hora','Hora','time'],['lugar','Lugar','text'],['notas','Notas','textarea'],['estado','Estado','select',0,['pendiente','hecha','cancelada']]]},
+ citas:{t:'Cita',f:[['titulo','Asunto','text',1],['con_quien','Con quién','text'],['fecha','Fecha','date',1],['hora','Hora','time'],['lugar','Lugar','text'],['monto','Monto a cobrar (opcional, crea una cotización)','number'],['moneda','Moneda','select',0,['CRC','USD']],['notas','Notas','textarea'],['estado','Estado','select',0,['pendiente','hecha','cancelada']]]},
  cxc:{t:'Cuenta por cobrar',f:[['cliente','Cliente','text',1],['documento','Factura / documento','text'],['moneda','Moneda','select',1,['CRC','USD']],['monto','Monto','number',1],['fecha_emision','Fecha de emisión','date',1],['fecha_vencimiento','Fecha de vencimiento','date',1],['notas','Notas','textarea']]},
  abonos:{t:'Abono',f:[['cxc_id','Cuenta por cobrar','cxcsel',1],['fecha','Fecha','date',1],['monto','Monto','number',1],['nota','Nota','text']]},
- recordatorios:{t:'Recordatorio',f:[['texto','Recordar','text',1],['fecha','Fecha','date',1],['hora','Hora','time',1],['cxc_id','Ligado a cuenta (opcional)','cxcsel',0]]}
+ recordatorios:{t:'Recordatorio',f:[['texto','Recordar','text',1],['fecha','Fecha','date',1],['hora','Hora','time',1],['cxc_id','Ligado a cuenta (opcional)','cxcsel',0]]},
+ cotizaciones:{t:'Cotización',f:[['cliente','Cliente','text',1],['detalle','Detalle','text'],['moneda','Moneda','select',1,['CRC','USD']],['monto','Monto','number',1],['fecha','Fecha','date',1],['estado','Estado','select',1,['pendiente','aceptada','rechazada']]]}
 };
 function field([k,l,type,req,opts],v){
   const id='f_'+k,r=req?' required':'';v=v??'';
@@ -237,16 +276,22 @@ function field([k,l,type,req,opts],v){
 }
 function openForm(t,row={},opts={}){
   const s=SCH[t],isNew=!row.id;
+  if(t==='citas'&&row.id&&!('monto' in row)){const q=cotDe(row);if(q)row={...row,monto:q.monto,moneda:q.moneda}}
   let extra='';
   if(t==='cxc'&&row.id){const ab=DB.abonos.filter(a=>a.cxc_id===row.id).sort((a,b)=>a.fecha<b.fecha?-1:1);
     extra=`<h2>Abonos</h2>${ab.length?`<ul class="list">${ab.map(a=>`<li class="item" data-ab="${esc(a.id)}"><div class="t">${esc(fDate(a.fecha))}</div><div>${esc(a.nota||'Abono')}</div><div class="n">${esc(fMoney(a.monto,row.moneda))}</div></li>`).join('')}</ul>`:'<div class="empty">Sin abonos.</div>'}
     <div class="said">Monto ${esc(fMoney(row.monto,row.moneda))} · abonado ${esc(fMoney(abonado(row),row.moneda))} · saldo <b>${esc(fMoney(saldo(row),row.moneda))}</b></div>`}
+  if(t==='citas'&&row.id){const q=cotDe(row);if(q)extra=`<div class="said">Cotización ligada: <b>${esc(fMoney(q.monto,q.moneda))}</b> · ${esc(q.estado)}${q.cxc_id?' · ya está en cobros':''}</div>`}
+  const cxq=t==='cotizaciones'&&row.cxc_id?DB.cxc.find(c=>c.id===row.cxc_id):null;
+  if(t==='cotizaciones'&&row.id){const c=row.cita_id&&DB.citas.find(x=>x.id===row.cita_id);
+    extra=(c?`<div class="said">Nace de la cita: <b>${esc(c.titulo)}</b> · ${esc(fDate(c.fecha))}${c.hora?' '+esc(c.hora.slice(0,5)):''}</div>`:'')+(cxq?`<div class="said">Ya está en cobros · saldo <b>${esc(fMoney(saldo(cxq),cxq.moneda))}</b></div>`:'')}
   const dudas=opts.dudas||[];
   const gc=!isNew&&(t==='citas'||t==='recordatorios')?`<a class="btn" target="_blank" rel="noopener" href="${esc(gcal(t,row))}">Agregar a Google Calendar</a>`:'';
+  const pc=t==='cotizaciones'&&row.id&&!cxq&&row.estado!=='rechazada'?'<button type="button" class="btn" id="bCobro">Aceptar y pasar a cobros</button>':'';
   $('#dlg').innerHTML=`<form id="fRow"><h3>${isNew?(t==='abonos'||t==='recordatorios'?'Nuevo':'Nueva'):'Editar'} ${esc(s.t.toLowerCase())}</h3>
    ${opts.said?`<div class="said">Entendí: «${esc(opts.said)}». ${dudas.length?`<b>Revisá ${esc(dudas.join(', '))}</b> y guardá.`:'Revisá y guardá.'}</div>`:''}
    ${s.f.map(f=>field(f,row[f[0]])).join('')}${extra}
-   <div class="acts">${isNew?'':'<button type="button" class="btn del" id="bDel">Eliminar</button>'}${gc}
+   <div class="acts">${isNew?'':'<button type="button" class="btn del" id="bDel">Eliminar</button>'}${gc}${pc}
    ${t==='cxc'&&row.id&&saldo(row)>0?'<button type="button" class="btn" id="bAbonar">Registrar abono</button>':''}
    <button type="button" class="btn" id="bCancel">Cancelar</button><button class="btn pri">Guardar</button></div></form>`;
   $('#ov').classList.add('show');setTimeout(()=>$('#dlg input,#dlg select')?.focus(),30);
@@ -254,13 +299,18 @@ function openForm(t,row={},opts={}){
   $('#fRow').onsubmit=async e=>{e.preventDefault();
     const data=Object.fromEntries(new FormData(e.target));
     if('monto' in data)data.monto=Number(data.monto);
-    try{ if(isNew){const saved=await store.insert(t,data);closeForm();render();guardado(t,saved)}
-      else{await store.update(t,row.id,data);closeForm();render();toast('Cambios guardados.')}
+    if(isNew)for(const k of ['cita_id','cxc_id'])if(row[k]&&!(k in data))data[k]=row[k];
+    try{ if(isNew){const saved=await crear(t,data);closeForm();render();guardado(t,saved)}
+      else{await actualizar(t,row.id,data);closeForm();render();toast('Cambios guardados.')}
     }catch(err){toast('Error al guardar: '+err.message)}};
   const del=$('#bDel');if(del)del.onclick=async()=>{
     if(del.dataset.sure!=='1'){del.dataset.sure='1';del.textContent='¿Seguro? Tocá otra vez';return}
     try{await store.remove(t,row.id);closeForm();render();toast('Eliminado.')}catch(err){toast('Error: '+err.message)}};
   const ab=$('#bAbonar');if(ab)ab.onclick=()=>openForm('abonos',{cxc_id:row.id,fecha:today(),monto:saldo(row)});
+  const bc=$('#bCobro');if(bc)bc.onclick=async()=>{try{
+    const em=today(),cx=await store.insert('cxc',{cliente:row.cliente,documento:'',moneda:row.moneda,monto:Number(row.monto),fecha_emision:em,fecha_vencimiento:addDays(em,30),notas:row.detalle?'Cotización: '+row.detalle:'Cotización'});
+    await store.update('cotizaciones',row.id,{estado:'aceptada',cxc_id:cx.id});closeForm();view='cxc';fCx='abiertas';render();
+    toast(`Cuenta por cobrar creada: ${resumen('cxc',cx)}`,[{l:'Abrir',fn:()=>openForm('cxc',cx)}])}catch(err){toast('Error: '+err.message)}};
   $('#dlg').querySelectorAll('[data-ab]').forEach(li=>li.onclick=()=>openForm('abonos',DB.abonos.find(a=>a.id===li.dataset.ab)));
 }
 const closeForm=()=>$('#ov').classList.remove('show');
@@ -284,40 +334,58 @@ function gcal(t,r){
   return 'https://calendar.google.com/calendar/render?'+p;
 }
 function resumen(t,r){
-  if(t==='citas')return `${r.titulo} · ${fDate(r.fecha)}${r.hora?' '+r.hora.slice(0,5):''}`;
+  if(t==='citas'){const q=cotDe(r);return `${r.titulo} · ${fDate(r.fecha)}${r.hora?' '+r.hora.slice(0,5):''}${q?' · '+fMoney(q.monto,q.moneda):''}`}
+  if(t==='cotizaciones')return `${r.cliente} · ${fMoney(r.monto,r.moneda)}${r.detalle?' · '+r.detalle:''}`;
   if(t==='recordatorios')return `${r.texto} · ${fDate(r.fecha)} ${String(r.hora||'').slice(0,5)}`;
   if(t==='cxc')return `${r.cliente} · ${fMoney(r.monto,r.moneda)} · vence ${fDate(r.fecha_vencimiento)}`;
   const c=DB.cxc.find(x=>x.id===r.cxc_id);return `${c?c.cliente+' · ':''}${fMoney(r.monto,c?c.moneda:'CRC')}`;
 }
-const FEM={citas:1,cxc:1};
+const FEM={citas:1,cxc:1,cotizaciones:1};
 function guardado(t,row){
   const acts=[];
   if(t==='citas'||t==='recordatorios')acts.push({l:'Google Calendar',href:gcal(t,row)});
-  acts.push({l:'Deshacer',fn:async()=>{try{await store.remove(t,row.id);render();toast('Deshecho.')}catch(e){toast('Error: '+e.message)}}});
+  acts.push({l:'Deshacer',fn:async()=>{try{if(t==='citas'){const q=cotDe(row);if(q)await store.remove('cotizaciones',q.id)}await store.remove(t,row.id);render();toast('Deshecho.')}catch(e){toast('Error: '+e.message)}}});
   toast(`${SCH[t].t} guardad${FEM[t]?'a':'o'}: ${resumen(t,row)}`,acts);
 }
 
-/* ---------- temas ---------- */
+/* ---------- temas, estilo transparente y fondo ---------- */
 const ACC=[['verde','#0f6e68','#3cc7b9'],['azul','#1d5fd6','#7aa7ff'],['morado','#6b3fd4','#b097ff'],['naranja','#b34a08','#ff9d57'],['rosa','#bd2866','#ff85b5'],['grafito','#2f3945','#c9d2de']];
-const tema=Object.assign({acc:'verde',modo:'auto'},ls.get('planner_tema')||{});
+const mesh=(a,b,c,d,base)=>`radial-gradient(120% 85% at 0% 0%,${a} 0%,transparent 58%),radial-gradient(95% 75% at 100% 8%,${b} 0%,transparent 58%),radial-gradient(105% 85% at 85% 100%,${c} 0%,transparent 58%),radial-gradient(95% 95% at 8% 100%,${d} 0%,transparent 58%),${base}`;
+const FONDOS={aurora:mesh('#3b6cf6','#a855f7','#fb7185','#22c1c3','#1b1f4b'),duna:mesh('#ff9a3d','#ff5f6d','#7b3ff2','#ffc46b','#3a1c5c'),oceano:mesh('#0bb5a6','#1677ff','#0a2a6b','#7de3c8','#06243f'),
+  tema:mesh('var(--acc)','var(--acc2)','color-mix(in srgb,var(--acc) 55%,#0b1020)','color-mix(in srgb,var(--acc2) 70%,#ffffff)','color-mix(in srgb,var(--acc) 45%,#0b1020)')};
+const tema=Object.assign({acc:'verde',modo:'auto',estilo:'solido',fondo:'aurora'},ls.get('planner_tema')||{});
+const fondoImg=()=>{try{return localStorage.getItem('planner_fondo')}catch{return null}};
 function aplicarTema(){
   const r=document.documentElement;
   if(tema.modo==='auto')delete r.dataset.theme;else r.dataset.theme=tema.modo;
   if(tema.acc==='verde')delete r.dataset.acc;else r.dataset.acc=tema.acc;
+  if(tema.estilo==='glass')r.dataset.estilo='glass';else delete r.dataset.estilo;
+  const img=tema.fondo==='imagen'&&fondoImg(),bg=$('#bg');
+  bg.style.background=img?`url("${img}") center/cover`:(FONDOS[tema.fondo]||FONDOS.aurora);
   ls.set('planner_tema',tema);
-  const mt=document.querySelector('meta[name=theme-color]');if(mt)mt.content=getComputedStyle(document.body).backgroundColor;
+  const mt=document.querySelector('meta[name=theme-color]');if(mt)mt.content=tema.estilo==='glass'?'#1b1f4b':getComputedStyle(document.body).backgroundColor;
+}
+async function subirFondo(file){
+  try{const im=await createImageBitmap(file),k=Math.min(1,1920/Math.max(im.width,im.height)),c=document.createElement('canvas');
+    c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);
+    localStorage.setItem('planner_fondo',c.toDataURL('image/jpeg',.82));tema.fondo='imagen';tema.estilo='glass';aplicarTema();return true
+  }catch(e){toast('No se pudo usar esa imagen (formato no compatible o demasiado grande).');return false}
 }
 aplicarTema();
 
 /* ---------- vistas ---------- */
-let view='hoy',fAg='prox',fCx='abiertas',fRc='pend';
+let view='hoy',fAg='prox',fCx='abiertas',fRc='pend',fCt='pend';
 const ICAL='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M8 3v4M16 3v4M12 13v4M10 15h4"/></svg>';
 const gBtn=(t,r)=>`<a class="gc" href="${esc(gcal(t,r))}" target="_blank" rel="noopener" aria-label="Agregar a Google Calendar" title="Agregar a Google Calendar">${ICAL}</a>`;
-const citaLi=c=>`<li class="item${c.estado!=='pendiente'?' done':''}" data-t="citas" data-id="${esc(c.id)}"><div class="t">${esc(c.hora?c.hora.slice(0,5):'—')}<small>${esc(fDate(c.fecha))}</small></div><div><div class="main">${esc(c.titulo)}</div><div class="d">${esc([c.con_quien&&'Con '+c.con_quien,c.lugar].filter(Boolean).join(' · '))}</div></div><div class="ia">${c.estado!=='pendiente'?`<span class="badge">${esc(c.estado)}</span>`:gBtn('citas',c)}</div></li>`;
+const citaLi=c=>`<li class="item${c.estado!=='pendiente'?' done':''}" data-t="citas" data-id="${esc(c.id)}"><div class="t">${esc(c.hora?c.hora.slice(0,5):'—')}<small>${esc(fDate(c.fecha))}</small></div><div><div class="main">${esc(c.titulo)}</div><div class="d">${esc([c.con_quien&&'Con '+c.con_quien,c.lugar,(q=>q&&'cobrar '+fMoney(q.monto,q.moneda))(cotDe(c))].filter(Boolean).join(' · '))}</div></div><div class="ia">${c.estado!=='pendiente'?`<span class="badge">${esc(c.estado)}</span>`:gBtn('citas',c)}</div></li>`;
 const recLi=r=>{const due=(r.fecha+' '+(r.hora||'00:00'))<=(today()+' '+new Date().toTimeString().slice(0,5));const c=r.cxc_id&&DB.cxc.find(x=>x.id===r.cxc_id);
  return `<li class="item rc${r.hecho?' done':''}" data-t="recordatorios" data-id="${esc(r.id)}"><div class="t">${esc((r.hora||'').slice(0,5))}<small>${esc(fDate(r.fecha))}</small></div><div><div class="main">${esc(r.texto)}</div>${c?`<div class="d">Cobro: ${esc(c.cliente)} · saldo ${esc(fMoney(saldo(c),c.moneda))}</div>`:''}${!r.hecho&&due?'<span class="badge b-bad">pendiente</span>':''}</div><div class="ia">${r.hecho?'':gBtn('recordatorios',r)}<button class="btn" data-chk="${esc(r.id)}">${r.hecho?'Reabrir':'Hecho'}</button></div></li>`};
 const cxcLi=c=>{const[e,cls]=estado(c),ab=abonado(c),pc=Number(c.monto)>0?Math.max(0,Math.min(100,ab/Number(c.monto)*100)):0;
  return `<li class="item cx" data-t="cxc" data-id="${esc(c.id)}"><div><div class="main">${esc(c.cliente)}</div><div class="d">${esc([c.documento,'vence '+fDate(c.fecha_vencimiento)].filter(Boolean).join(' · '))}</div><div class="pg"><i style="width:${pc.toFixed(1)}%"></i></div><div class="d">Abonado ${esc(fMoney(ab,c.moneda))} de ${esc(fMoney(c.monto,c.moneda))}</div></div><div style="text-align:right"><div class="t">${esc(fMoney(saldo(c),c.moneda))}</div><span class="badge ${cls}">${esc(e)}</span></div></li>`};
+const cotLi=q=>{const cls={pendiente:'b-warn',aceptada:'b-ok',rechazada:'b-bad'}[q.estado]||'',c=q.cita_id&&DB.citas.find(x=>x.id===q.cita_id);
+ return `<li class="item cx${q.estado==='rechazada'?' done':''}" data-t="cotizaciones" data-id="${esc(q.id)}"><div><div class="main">${esc(q.cliente)}</div><div class="d">${esc([q.detalle,fDate(q.fecha)].filter(Boolean).join(' · '))}</div>${c?`<div class="d">Cita: ${esc(fDate(c.fecha))}${c.hora?' '+esc(c.hora.slice(0,5)):''}</div>`:''}${q.cxc_id?'<div class="d">En cobros</div>':''}</div><div style="text-align:right"><div class="t">${esc(fMoney(q.monto,q.moneda))}</div><span class="badge ${cls}">${esc(q.estado)}</span></div></li>`};
+const sumaM=l=>{const t={CRC:0,USD:0};l.forEach(q=>t[q.moneda||'CRC']+=Number(q.monto||0));return t};
+const dosM=t=>[t.CRC&&fMoney(t.CRC,'CRC'),t.USD&&fMoney(t.USD,'USD')].filter(Boolean).join(' y ')||fMoney(0,'CRC');
 const byDT=(a,b)=>((a.fecha||'')+(a.hora||'')).localeCompare((b.fecha||'')+(b.hora||''));
 const ul=(arr,fn,msg)=>arr.length?`<ul class="list">${arr.map(fn).join('')}</ul>`:`<div class="empty">${msg}</div>`;
 const seg=(name,cur,opts)=>`<div class="seg" data-seg="${name}">${opts.map(([k,l])=>`<button data-k="${k}" class="${k===cur?'on':''}">${l}</button>`).join('')}</div>`;
@@ -332,12 +400,14 @@ function render(){
     const rPend=DB.recordatorios.filter(r=>!r.hecho&&r.fecha<=addDays(T,1)).sort(byDT);
     const ab=abiertas(),venc=ab.filter(c=>c.fecha_vencimiento&&c.fecha_vencimiento<T),pv=ab.filter(c=>c.fecha_vencimiento>=T&&c.fecha_vencimiento<=addDays(T,7));
     const tot=totales(ab),tv=totales(venc);
+    const cp=DB.cotizaciones.filter(q=>q.estado==='pendiente'),tc=sumaM(cp);
     A.innerHTML=`<div class="hero"><span>Por cobrar</span><b>${esc(fMoney(tot.CRC,'CRC'))}</b>
       <div class="row"><span>${esc(fMoney(tot.USD,'USD'))} en dólares</span><span>${ab.length} cuenta(s) abierta(s)</span></div></div>
      <div class="kpis">
       <div class="kpi"><span>Citas hoy</span><b>${cHoy.length}</b></div>
       <div class="kpi"><span>Recordatorios pendientes</span><b>${DB.recordatorios.filter(r=>!r.hecho&&r.fecha<=T).length}</b></div>
-      <div class="kpi w"><span>Vencido · ${venc.length} cuenta(s)</span><b class="${venc.length?'b-bad':''}">${tv.USD&&!tv.CRC?esc(fMoney(tv.USD,'USD')):esc(fMoney(tv.CRC,'CRC'))}</b>${tv.USD&&tv.CRC?`<span>+ ${esc(fMoney(tv.USD,'USD'))}</span>`:''}</div></div>
+      <div class="kpi m"><span>Cotizado pendiente · ${cp.length}</span><b>${tc.USD&&!tc.CRC?esc(fMoney(tc.USD,'USD')):esc(fMoney(tc.CRC,'CRC'))}</b>${tc.USD&&tc.CRC?`<span>+ ${esc(fMoney(tc.USD,'USD'))}</span>`:''}</div>
+      <div class="kpi m"><span>Vencido · ${venc.length} cuenta(s)</span><b class="${venc.length?'b-bad':''}">${tv.USD&&!tv.CRC?esc(fMoney(tv.USD,'USD')):esc(fMoney(tv.CRC,'CRC'))}</b>${tv.USD&&tv.CRC?`<span>+ ${esc(fMoney(tv.USD,'USD'))}</span>`:''}</div></div>
      <div class="cols"><section><h2>Agenda de hoy</h2>${ul(cHoy,citaLi,'Nada agendado para hoy.')}
        <h2>Próximos 7 días</h2>${ul(cProx,citaLi,'Sin citas próximas.')}</section>
       <section><h2>Recordatorios</h2>${ul(rPend,recLi,'Sin recordatorios pendientes.')}
@@ -356,6 +426,13 @@ function render(){
       <div class="seg"><button class="btn" data-new="abonos">Registrar abono</button><button class="btn pri" data-new="cxc">Nueva cuenta</button></div></div>
       ${l.length?`${ul(l,cxcLi,'')}<p class="sub">Saldo en esta vista: ${esc(fMoney(tot.CRC,'CRC'))} · ${esc(fMoney(tot.USD,'USD'))}</p>`:'<div class="empty">No hay cuentas en esta vista.</div>'}`;
   }
+  if(view==='cot'){
+    let l=DB.cotizaciones.slice().sort((a,b)=>(b.fecha||'').localeCompare(a.fecha||''));
+    if(fCt!=='todas')l=l.filter(q=>q.estado==={pend:'pendiente',acep:'aceptada',rech:'rechazada'}[fCt]);
+    const tot=sumaM(l);
+    A.innerHTML=`<div class="bar">${seg('ct',fCt,[['pend','Pendientes'],['acep','Aceptadas'],['rech','Rechazadas'],['todas','Todas']])}<button class="btn pri" data-new="cotizaciones">Nueva cotización</button></div>
+      ${l.length?`${ul(l,cotLi,'')}<p class="sub">Total en esta vista: ${esc(fMoney(tot.CRC,'CRC'))} · ${esc(fMoney(tot.USD,'USD'))}</p>`:'<div class="empty">No hay cotizaciones en esta vista.</div>'}`;
+  }
   if(view==='rec'){
     let l=DB.recordatorios.slice().sort(byDT);
     if(fRc==='pend')l=l.filter(r=>!r.hecho);if(fRc==='hechos')l=l.filter(r=>r.hecho).reverse();
@@ -363,20 +440,20 @@ function render(){
   }
 }
 $('#tabs').onclick=e=>{const b=e.target.closest('button');if(b){view=b.dataset.v;try{sessionStorage.setItem('v',view)}catch{}render()}};
-const nuevo=t=>openForm(t,{citas:{fecha:today(),estado:'pendiente'},cxc:{moneda:'CRC',fecha_emision:today(),fecha_vencimiento:addDays(today(),30)},abonos:{fecha:today()},recordatorios:{fecha:today(),hora:'08:00'}}[t]);
+const nuevo=t=>openForm(t,{citas:{fecha:today(),estado:'pendiente'},cxc:{moneda:'CRC',fecha_emision:today(),fecha_vencimiento:addDays(today(),30)},abonos:{fecha:today()},recordatorios:{fecha:today(),hora:'08:00'},cotizaciones:{moneda:'CRC',fecha:today(),estado:'pendiente'}}[t]);
 $('#app').addEventListener('click',async e=>{
   if(e.target.closest('a.gc'))return;
   const chk=e.target.closest('[data-chk]');
   if(chk){e.stopPropagation();const r=DB.recordatorios.find(x=>x.id===chk.dataset.chk);try{await store.update('recordatorios',r.id,{hecho:!r.hecho});render()}catch(err){toast('Error: '+err.message)}return}
   const sg=e.target.closest('[data-seg] button');
-  if(sg){const n=sg.parentNode.dataset.seg,k=sg.dataset.k;if(n==='ag')fAg=k;if(n==='cx')fCx=k;if(n==='rc')fRc=k;render();return}
+  if(sg){const n=sg.parentNode.dataset.seg,k=sg.dataset.k;if(n==='ag')fAg=k;if(n==='cx')fCx=k;if(n==='rc')fRc=k;if(n==='ct')fCt=k;render();return}
   const nw=e.target.closest('[data-new]');
   if(nw){nuevo(nw.dataset.new);return}
   const it=e.target.closest('[data-t][data-id]');
   if(it)openForm(it.dataset.t,DB[it.dataset.t].find(r=>r.id===it.dataset.id));
 });
 $('#bPlus').onclick=()=>{
-  $('#dlg').innerHTML=`<h3>Agregar</h3><div class="menu">${[['citas','Nueva cita'],['recordatorios','Nuevo recordatorio'],['cxc','Nueva cuenta por cobrar'],['abonos','Registrar abono']].map(([t,l])=>`<button class="btn" data-n="${t}">${l}</button>`).join('')}</div><div class="acts"><button class="btn" id="bCancel">Cerrar</button></div>`;
+  $('#dlg').innerHTML=`<h3>Agregar</h3><div class="menu">${[['citas','Nueva cita'],['recordatorios','Nuevo recordatorio'],['cotizaciones','Nueva cotización'],['cxc','Nueva cuenta por cobrar'],['abonos','Registrar abono']].map(([t,l])=>`<button class="btn" data-n="${t}">${l}</button>`).join('')}</div><div class="acts"><button class="btn" id="bCancel">Cerrar</button></div>`;
   $('#ov').classList.add('show');$('#bCancel').onclick=closeForm;
   $('#dlg').querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>nuevo(b.dataset.n));
 };
@@ -432,16 +509,20 @@ function parseNum(s){
   if(/^\d+[.,]\d{1,2}$/.test(s))return +s.replace(',','.');
   return +s.replace(/[^\d]/g,'');
 }
-function findAmount(st){
+// soloFuerte: solo acepta montos con indicio claro (₡, $, «por», mil/millones, colones/dólares); se usa en citas.
+function findAmount(st,soloFuerte){
   const rx=new RegExp(`(?:₡|\\$|\\bpor\\s+|\\bde\\s+)?\\s*(\\d[\\d.,]*|\\b(?:${PALRX})\\b)\\s*(mil(?:lones?)?|millon(?:es)?|k)?\\s*(colones|dolares|usd|crc|pesos)?`,'g');
   let best=null,m;
   while(m=rx.exec(st.n)){
-    if(!m[1])continue;const strong=/[₡$]|por|de/.test(m[0].slice(0,m[0].indexOf(m[1])))||m[2]||m[3];
-    if(!best||(strong&&!best.strong))best={m:Object.assign([...m],{index:m.index}),strong:!!strong};
+    if(!m[1])continue;const pre=m[0].slice(0,m[0].indexOf(m[1]));
+    const sim=/[₡$]/.test(pre),por=/por/.test(pre),uni=!!(m[2]||m[3]),dig=/\d/.test(m[1]);
+    const sc=(uni?4:0)+(sim?3:0)+(por?2:0)+(/de/.test(pre)?1:0)+(dig?1:0);
+    if(!best||sc>best.sc)best={m:Object.assign([...m],{index:m.index}),sc,sim,por,uni};
   }
   if(!best)return null;m=best.m;
   let v=isNaN(m[1][0])?PAL[m[1]]:parseNum(m[1]);
   if(m[2]){if(/^mil$|^k$/.test(m[2]))v*=1e3;else v*=1e6}
+  if(soloFuerte&&!(best.uni||best.sim||(best.por&&v>=1000)))return null;
   const cur=/dolar|usd/.test(m[3]||'')||m[0].includes('$')?'USD':'CRC';
   blank(st,m);return{monto:Math.round(v*100)/100,moneda:cur};
 }
@@ -462,10 +543,51 @@ function findCxc(n,list){
   best.sort((a,b)=>(a.fecha_vencimiento||'').localeCompare(b.fecha_vencimiento||''));
   return{cx:best[0]||null,amb:new Set(best.map(c=>N(c.cliente))).size>1,varias:best.length>1};
 }
+const ABONO=/\babon|\bpago\b|\bpagaron\b|\bcancelo\b|\bcancelaron\b|\bdeposito\b|\bdepositaron\b|\btransfirio\b/;
+const GEN=new Set(['cita','citas','reunion','visita','llamada','almuerzo','cafe','recordatorio','alarma','cotizacion','marcar','marca','hecha','hecho','cancelar','cancela','pasar','mover','cambiar','tengo','cuanto','debe','deben']);
+const NOM={citas:'cita',recordatorios:'recordatorio',cotizaciones:'cotización'};
+const pre4=w=>w.length>4?w.slice(0,4):w;
+// Elementos de la lista cuya descripción comparte más palabras con la frase (compara por raíz de 4 letras).
+function mejor(n,list,txt){
+  const words=new Set(n.split(/[^a-z0-9]+/).filter(w=>w&&!GEN.has(w)).map(pre4));let best=[],bs=0;
+  for(const r of list){const tk=[...new Set(toks(txt(r)).filter(w=>!GEN.has(w)).map(pre4))];if(!tk.length)continue;
+    const hit=tk.filter(w=>words.has(w)).length;if(!hit)continue;const sc=hit+hit/tk.length;
+    if(sc>bs+1e-9){bs=sc;best=[r]}else if(Math.abs(sc-bs)<1e-9)best.push(r)}
+  return best;
+}
+// Cita, recordatorio o cotización pendiente a la que se refiere una frase («la cita con Ana», «la reunión del viernes»).
+function objetivo(st,t,conFecha){
+  const pend=t==='citas'?DB.citas.filter(c=>c.estado==='pendiente'):t==='recordatorios'?DB.recordatorios.filter(r=>!r.hecho):DB.cotizaciones.filter(q=>q.estado==='pendiente');
+  const txt=t==='citas'?(c=>c.titulo+' '+(c.con_quien||'')):t==='recordatorios'?(r=>r.texto):(q=>q.cliente+' '+(q.detalle||''));
+  const f=conFecha&&t!=='cotizaciones'?findDate(st):null,l=f?pend.filter(r=>r.fecha===f):pend;
+  const m=mejor(st.n,l,txt);
+  if(m.length)return{r:m[0],varios:m.length>1};
+  if(f&&l.length)return{r:l[0],varios:l.length>1};
+  return{r:null,varios:false};
+}
 // Cada resultado trae «dudas»: si queda vacío, el comando se entendió bien y se puede guardar solo.
 function interpret(text){
   const st={o:text,n:N(text)};const n=st.n;
   if(/^[^a-z0-9]*(que|cuanto|cuales|cuantas|dime|decime|lee|leeme|muestrame|resumen)\b|que tengo/.test(n))return{tipo:'consulta'};
+  // --- acciones sobre algo que ya existe: reprogramar, cancelar, marcar hecho, aceptar o rechazar ---
+  const tgt=/\brecordatorio\b|\balarma\b/.test(n)?'recordatorios':/\bcotizacion\b/.test(n)?'cotizaciones':/\b(cita|reunion|visita|llamada|almuerzo|cafe)\b/.test(n)?'citas':null;
+  const acc=(t,o,patch,verbo,extra=[])=>{const dudas=[...extra];if(!o.r)dudas.push('cuál '+NOM[t]);else if(o.varios)dudas.push('cuál '+NOM[t]+' (hay más de una parecida)');return{tipo:'accion',t,id:o.r?o.r.id:null,patch,verbo,dudas}};
+  const ini=re=>new RegExp('^(?:por favor\\s+)?(?:'+re+')\\b').test(n);
+  const todo=()=>({o:text,n});
+  if(tgt&&tgt!=='cotizaciones'&&ini('pasa|pasar|pasame|mueve|mover|move|movela|moveme|cambia|cambiar|cambiame|reprograma\\w*|traslada\\w*|corre|correr|correme|pospone\\w*|posponer|adelanta\\w*')){
+    const li=Math.max(n.lastIndexOf(' para '),n.lastIndexOf(' al '));
+    let der=li>0?n.slice(li).replace(/^ (?:para|al) /,''):n;
+    if(/^\d{1,2}\b(?!\s*(?:[:.]\d|am\b|pm\b|a\.|p\.|de la|horas))/.test(der))der='el '+der;else if(/^las? /.test(der))der='a '+der;
+    const sd={o:der,n:der},nf=findDate(sd),nh=findTime(sd),patch={};if(nf)patch.fecha=nf;if(nh)patch.hora=nh;
+    const iz=li>0?{o:text.slice(0,li),n:n.slice(0,li)}:todo();
+    return acc(tgt,objetivo(iz,tgt,li>0),patch,tgt==='citas'?'reprogramada':'reprogramado',nf||nh?[]:['la nueva fecha u hora']);
+  }
+  if(tgt==='citas'&&ini('cancela|cancelar|cancelame|cancele|anula|anular|suspende|suspender'))return acc('citas',objetivo(todo(),'citas',true),{estado:'cancelada'},'cancelada');
+  if(tgt==='citas'&&(ini('marca\\w*|completa\\w*|termina\\w*|cerra\\w*|cierra\\w*|ya')||/\b(?:esta|quedo|fue)\s+(?:hecha|realizada|completada|terminada|lista)\b/.test(n)))return acc('citas',objetivo(todo(),'citas',true),{estado:'hecha'},'marcada como hecha');
+  if(tgt==='recordatorios'&&ini('marca\\w*|completa\\w*|termina\\w*|cerra\\w*|cierra\\w*|listo|hecho|ya'))return acc('recordatorios',objetivo(todo(),'recordatorios',true),{hecho:true},'marcado como hecho');
+  if(tgt==='cotizaciones'&&(ini('acepta\\w*|aprueba\\w*|aproba\\w*')||/\b(acepto|aprobo|aceptaron|aprobaron)\b/.test(n)))return acc('cotizaciones',objetivo(todo(),'cotizaciones',false),{estado:'aceptada'},'aceptada');
+  if(tgt==='cotizaciones'&&(ini('rechaza\\w*|descarta\\w*|cancela\\w*|anula\\w*')||/\b(rechazo|rechazaron)\b/.test(n)))return acc('cotizaciones',objetivo(todo(),'cotizaciones',false),{estado:'rechazada'},'rechazada');
+  if(!tgt&&/^ya\s/.test(n)&&!ABONO.test(n)){const o=objetivo(todo(),'recordatorios',false);if(o.r&&!o.varios)return acc('recordatorios',o,{hecho:true},'marcado como hecho')}
   const esRec=/recuerd|recorda|avisame|alarma/.test(n);
   const recordatorio=extra=>{
     const dudas=[...extra];const fecha=findDate(st),hora=findTime(st);
@@ -478,7 +600,20 @@ function interpret(text){
     if(!fecha&&!hora)dudas.push('la fecha y la hora');
     return{tipo:'recordatorios',dudas,row:{texto,fecha:f,hora:h,cxc_id}};
   };
-  if(!esRec&&/\babon|\bpago\b|\bpagaron\b|\bcancelo\b|\bcancelaron\b|\bdeposito\b|\bdepositaron\b|\btransfirio\b/.test(n)){
+  if(!esRec&&/\bcotiza|\bcotice\b/.test(n)){
+    const dudas=[];
+    st.n=st.n.replace(/^(?:por favor\s+)?(?:(?:crea\w*|agrega\w*|guarda\w*|anota\w*|registra\w*|haz\w*|hace\w*|nueva|quiero|necesito)\s+)?(?:(?:una|la)\s+)?(?:cotizacion|cotizar(?:le)?|cotiza(?:le|me)?|cotice)\s*/,m=>'\u0001'.repeat(m.length));
+    const fecha=findDate(st);const a=findAmount(st);
+    let cliente=null,m;
+    if(m=/(?:^|\u0001)\s*(?:para|al cliente|a|de)\s+([^\u0001]+?)(?=\s+(?:por|de|para|con|sobre)\b|\u0001|$)/.exec(st.n)){cliente=take(st,m);blank(st,m)}
+    cliente=cap(tidy(cliente||''));
+    const detalle=cap(leftover(st).replace(/^(?:por|de|para|sobre|con)\s+/i,''));
+    if(!cliente)dudas.push('el cliente');
+    else if(cliente.split(/\s+/).length>6||/\d|\b(dia|dias|manana|hoy|colones|dolares|semana|mes)\b/.test(N(cliente)))dudas.push('el nombre del cliente');
+    if(!a||!(a.monto>0))dudas.push('el monto');
+    return{tipo:'cotizaciones',dudas,row:{cliente,detalle,moneda:a?a.moneda:'CRC',monto:a?a.monto:'',fecha:fecha||today(),estado:'pendiente'}};
+  }
+  if(!esRec&&ABONO.test(n)){
     const dudas=[],ab=abiertas();let cx=null,varias=false;
     const fm=/(?:factura|documento|fact)\s*(?:numero|#|no\.?)?\s*([a-z0-9-]*\d[a-z0-9-]*)/.exec(st.n);
     if(fm){cx=ab.find(c=>N(c.documento||'')===fm[1])||null;blank(st,fm)}
@@ -513,16 +648,29 @@ function interpret(text){
   if(!isCita)return recordatorio(['si es un recordatorio (no reconocí el tipo de comando)']);
   const dudas=[];
   const fecha=findDate(st),hora=findTime(st);
+  const a=findAmount(st,true);
   const con=cut(st,/\bcon\s+([^\u0001]+?)(?=\s+(?:en|para|sobre|por)\b|\u0001|$)/);
   const lugar=cut(st,/\ben\s+(?:el |la |los |las )?([^\u0001]+?)(?=\s+(?:para|sobre|con)\b|\u0001|$)/);
   st.n=st.n.replace(/^(?:por favor\s+)?(?:agend\w*|programa\w*|pon\w*|crea\w*|nueva|anota\w*)?\s*(?:una?\s+)?/,m=>'\u0001'.repeat(m.length));
   let titulo=cap(leftover(st).replace(/^(?:para|sobre)\s+/i,''));if(!titulo||titulo.length<3)titulo='Cita';if(con&&/^(cita|reunion|visita|llamada|almuerzo|cafe)$/i.test(N(titulo)))titulo+=' con '+con;
   if(!fecha)dudas.push('la fecha');if(!hora)dudas.push('la hora');if(titulo==='Cita')dudas.push('el asunto');
-  return{tipo:'citas',dudas,row:{titulo,con_quien:con||'',fecha:fecha||today(),hora:hora||'',lugar:lugar||'',notas:'',estado:'pendiente'}};
+  return{tipo:'citas',dudas,row:{titulo,con_quien:con||'',fecha:fecha||today(),hora:hora||'',lugar:lugar||'',monto:a?a.monto:'',moneda:a?a.moneda:'CRC',notas:'',estado:'pendiente'}};
 }
 function answer(text){
   const n=N(text),T=today();let d=T,lbl='hoy';
   if(/pasado manana/.test(n)){d=addDays(T,2);lbl='pasado mañana'}else if(/manana/.test(n)){d=addDays(T,1);lbl='mañana'}
+  if(/\bdebe\b|\bdeben\b|\bsaldo\b/.test(n)){const m=mejor(n,abiertas(),c=>c.cliente);
+    if(m.length){const cli=m[0].cliente,l=abiertas().filter(c=>N(c.cliente)===N(cli)),v=l.filter(c=>c.fecha_vencimiento<T);view='cxc';fCx='abiertas';
+      return `${cli} te debe ${dosM(totales(l))} en ${l.length} cuenta(s)${v.length?`, ${v.length} vencida(s)`:''}.`}}
+  if(/\bcitas?\b|reunion/.test(n)&&/\bcon\b/.test(n)){
+    const m=mejor(n.replace(/^.*\bcon\b/,''),DB.citas.filter(c=>c.estado==='pendiente'&&c.fecha>=T).sort(byDT),c=>(c.con_quien||'')+' '+c.titulo);view='agenda';fAg='prox';
+    return m.length?`Tenés ${m.length} cita(s): `+m.slice(0,5).map(x=>`${fDate(x.fecha)}${x.hora?' '+x.hora.slice(0,5):''}, ${x.titulo}`).join('; ')+'.':'No encontré citas pendientes con esa persona.'}
+  if(/\bcobrar\b|\bcobrare\b|\bingres/.test(n)&&/semana|hoy|manana|\bmes\b/.test(n)){
+    const fin=/semana/.test(n)?addDays(T,7):/\bmes\b/.test(n)?(x=>iso(new Date(x.getFullYear(),x.getMonth()+1,0)))(new Date()):d,ini=/semana|\bmes\b/.test(n)?T:d;
+    const qs=DB.citas.filter(c=>c.estado==='pendiente'&&c.fecha>=ini&&c.fecha<=fin).map(cotDe).filter(q=>q&&q.estado!=='rechazada');view='agenda';fAg='prox';
+    return qs.length?`En citas ${/semana/.test(n)?'de esta semana':/\bmes\b/.test(n)?'de este mes':'de '+lbl} vas a cobrar ${dosM(sumaM(qs))} (${qs.length} cita(s)).`:'No hay citas con monto en ese período.'}
+  if(/cotiza/.test(n)){const l=DB.cotizaciones.filter(q=>q.estado==='pendiente');view='cot';fCt='pend';
+    return l.length?`Tenés ${l.length} cotización(es) pendiente(s) por ${dosM(sumaM(l))}.`:'No tenés cotizaciones pendientes.'}
   if(/cobr|deben|debe|cxc|vencid/.test(n)){
     const ab=abiertas(),v=ab.filter(c=>c.fecha_vencimiento<T),t=totales(ab),tv=totales(v);
     const s=`Te deben ${fMoney(t.CRC,'CRC')}${t.USD?' y '+fMoney(t.USD,'USD'):''} en ${ab.length} cuenta(s). Vencido: ${fMoney(tv.CRC,'CRC')}${tv.USD?' y '+fMoney(tv.USD,'USD'):''} en ${v.length} cuenta(s)${v.length?': '+v.slice(0,4).map(c=>c.cliente).join(', '):''}.`;
@@ -535,13 +683,23 @@ function answer(text){
   return `Para ${lbl}: `+[...c.map(x=>`${x.hora?x.hora.slice(0,5)+', ':''}${x.titulo}`),...r.map(x=>`recordatorio ${x.hora?x.hora.slice(0,5)+', ':''}${x.texto}`)].join('; ')+'.';
 }
 function speak(s){try{const u=new SpeechSynthesisUtterance(s.replace(/₡/g,'').replace(/\$/g,'')+'');u.lang='es-CR';speechSynthesis.cancel();speechSynthesis.speak(u)}catch{}}
-// Si el comando se entendió bien (sin dudas) se guarda solo; si no, abre el formulario para verificar.
+// Si el comando se entendió bien (sin dudas) se ejecuta solo; si no, abre el formulario para verificar.
 async function run(text){
   text=text.trim();if(!text)return;
-  const r=interpret(text);
+  const r=interpret(text),auto=ls.get('planner_auto')??true;
   if(r.tipo==='consulta'){const s=answer(text);render();$('#hint').textContent=s;toast(s);speak(s);return}
-  if((ls.get('planner_auto')??true)&&!r.dudas.length){
-    try{const saved=await store.insert(r.tipo,r.row);render();guardado(r.tipo,saved);speak(`${SCH[r.tipo].t} guardad${FEM[r.tipo]?'a':'o'}.`)}
+  if(r.tipo==='accion'){
+    const row=r.id&&DB[r.t].find(x=>x.id===r.id);
+    if(!row){const m=`No encontré ${r.t==='recordatorios'?'el recordatorio':'la '+NOM[r.t]} pendiente. Decime con quién o de qué es.`;toast(m);speak(m);return}
+    if(auto&&!r.dudas.length){const prev={};for(const k in r.patch)prev[k]=row[k];
+      try{await store.update(r.t,row.id,r.patch);render();
+        toast(`${SCH[r.t].t} ${r.verbo}: ${resumen(r.t,row)}`,[{l:'Deshacer',fn:async()=>{try{await store.update(r.t,row.id,prev);render();toast('Deshecho.')}catch(e){toast('Error: '+e.message)}}}]);
+        speak(`${SCH[r.t].t} ${r.verbo}.`)}catch(err){toast('Error al guardar: '+err.message)}
+      return}
+    openForm(r.t,{...row,...r.patch},{said:text,dudas:r.dudas});return;
+  }
+  if(auto&&!r.dudas.length){
+    try{const saved=await crear(r.tipo,r.row);render();guardado(r.tipo,saved);speak(`${SCH[r.tipo].t} guardad${FEM[r.tipo]?'a':'o'}.`)}
     catch(err){toast('Error al guardar: '+err.message);openForm(r.tipo,r.row,{said:text})}
     return;
   }
@@ -583,6 +741,11 @@ $('#bAyuda').onclick=()=>{
   <li><code>Cuenta por cobrar a Mario para el día de mañana por 30,000 colones</code></li>
   <li><code>Juan Pérez me debe 500 dólares vence el 20 de enero</code></li>
   <li><code>Distribuidora Sol abonó 100 mil</code> · <code>Abono de 50,000 a la factura 1234</code> · <code>Juan Pérez pagó todo</code></li>
+  <li><code>Cita con Ana mañana a las 3 por 50 mil colones</code> (agenda la cita y crea la cotización)</li>
+  <li><code>Cotización para Juan Pérez por 150 mil de diseño de logo</code> · <code>Aceptar la cotización de Juan</code></li>
+  <li><code>Pasar la cita con Ana para el lunes a las 10</code> · <code>Mover el recordatorio del marchamo al 20</code></li>
+  <li><code>Cancelar la reunión del viernes</code> · <code>Marcar hecha la cita con Ana</code> · <code>Ya llamé a Hacienda</code></li>
+  <li><code>¿Cuánto me debe Juan Pérez?</code> · <code>¿Qué citas tengo con Ana?</code> · <code>¿Cuánto voy a cobrar esta semana?</code></li>
   <li><code>¿Qué tengo hoy?</code> · <code>¿Qué tengo mañana?</code> · <code>¿Qué tengo esta semana?</code></li>
   <li><code>¿Cuánto me deben?</code> · <code>¿Cuáles cuentas están vencidas?</code></li></ul>
   <p class="sub">El dictado funciona en Chrome y Edge (computadora y Android). En iPhone usá el micrófono del teclado dentro del cuadro de texto.</p>
@@ -591,14 +754,25 @@ $('#bAyuda').onclick=()=>{
   $('#bNotif').onclick=async()=>{try{const p=await Notification.requestPermission();toast(p==='granted'?'Avisos activados.':'Avisos no permitidos.')}catch{toast('Este navegador no permite avisos aquí.')}};
 };
 $('#bConf').onclick=()=>{
-  const pinta=()=>{$('#dlg').querySelectorAll('.sw').forEach(b=>{const on=b.dataset.acc===tema.acc;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});
-    $('#dlg').querySelectorAll('[data-modo]').forEach(b=>b.classList.toggle('on',b.dataset.modo===tema.modo))};
+  const pinta=()=>{const D=$('#dlg');
+    D.querySelectorAll('[data-acc]').forEach(b=>{const on=b.dataset.acc===tema.acc;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});
+    D.querySelectorAll('[data-modo]').forEach(b=>b.classList.toggle('on',b.dataset.modo===tema.modo));
+    D.querySelectorAll('[data-estilo]').forEach(b=>b.classList.toggle('on',b.dataset.estilo===tema.estilo));
+    $('#cFondo').hidden=tema.estilo!=='glass';const img=fondoImg();
+    $('#cFds').innerHTML=Object.keys(FONDOS).map(k=>`<button type="button" class="sw fd${tema.fondo===k?' on':''}" data-fondo="${k}" style="--c:${FONDOS[k]}" aria-label="Fondo ${k}" title="${k==='tema'?'Según el color':k[0].toUpperCase()+k.slice(1)}"></button>`).join('')+(img?`<button type="button" class="sw fd${tema.fondo==='imagen'?' on':''}" data-fondo="imagen" style="--c:url('${img}')" aria-label="Mi imagen" title="Mi imagen"></button>`:'');
+    $('#cFds').querySelectorAll('[data-fondo]').forEach(b=>b.onclick=()=>{tema.fondo=b.dataset.fondo;aplicarTema();pinta()});
+    $('#cImgDel').hidden=!img};
   $('#dlg').innerHTML=`<form id="fCfg"><h3>Configuración</h3>
   <h2>Apariencia</h2>
   <div class="sub">Color</div>
   <div class="sws">${ACC.map(([k,a,b])=>`<button type="button" class="sw" data-acc="${k}" style="--c:light-dark(${a},${b})" aria-label="Color ${k}" title="${k[0].toUpperCase()+k.slice(1)}"></button>`).join('')}</div>
   <div class="sub">Modo</div>
-  <div class="seg" style="margin-top:6px">${[['auto','Automático'],['light','Claro'],['dark','Oscuro']].map(([k,l])=>`<button type="button" data-modo="${k}">${l}</button>`).join('')}</div>
+  <div class="seg" style="margin:6px 0 12px">${[['auto','Automático'],['light','Claro'],['dark','Oscuro']].map(([k,l])=>`<button type="button" data-modo="${k}">${l}</button>`).join('')}</div>
+  <div class="sub">Estilo</div>
+  <div class="seg" style="margin:6px 0 12px">${[['solido','Sólido'],['glass','Transparente']].map(([k,l])=>`<button type="button" data-estilo="${k}">${l}</button>`).join('')}</div>
+  <div id="cFondo"><div class="sub">Fondo</div><div class="sws" id="cFds"></div>
+    <div class="seg"><button type="button" class="btn" id="cImgBtn">Subir imagen</button><button type="button" class="btn del" id="cImgDel">Quitar mi imagen</button><input type="file" accept="image/*" id="cImg" hidden></div>
+    <p class="sub">La imagen se guarda solo en este dispositivo.</p></div>
   <h2>Comandos</h2>
   <label class="chk"><input type="checkbox" id="cAuto"${(ls.get('planner_auto')??true)?' checked':''}><span>Guardar de una vez cuando el comando se entiende bien. Si se desmarca, siempre abre el formulario para revisar.</span></label>
   <h2>Base de datos</h2>
@@ -607,8 +781,12 @@ $('#bConf').onclick=()=>{
   <div class="fld"><label for="cK">Clave anon public</label><input id="cK" value="${esc(cfg.key||SUPABASE_ANON_KEY)}"></div>
   <div class="acts">${sb?'<button type="button" class="btn del" id="bOut">Cerrar sesión</button>':''}<button type="button" class="btn" id="bExp">Copiar respaldo (JSON)</button><button type="button" class="btn" id="bCancel">Cerrar</button><button class="btn pri">Guardar y recargar</button></div></form>`;
   $('#ov').classList.add('show');$('#bCancel').onclick=closeForm;pinta();
-  $('#dlg').querySelectorAll('.sw').forEach(b=>b.onclick=()=>{tema.acc=b.dataset.acc;aplicarTema();pinta()});
+  $('#dlg').querySelectorAll('[data-acc]').forEach(b=>b.onclick=()=>{tema.acc=b.dataset.acc;aplicarTema();pinta()});
   $('#dlg').querySelectorAll('[data-modo]').forEach(b=>b.onclick=()=>{tema.modo=b.dataset.modo;aplicarTema();pinta()});
+  $('#dlg').querySelectorAll('[data-estilo]').forEach(b=>b.onclick=()=>{tema.estilo=b.dataset.estilo;aplicarTema();pinta()});
+  $('#cImgBtn').onclick=()=>$('#cImg').click();
+  $('#cImg').onchange=async e=>{const f=e.target.files[0];if(f&&await subirFondo(f)){pinta();toast('Fondo actualizado.')}};
+  $('#cImgDel').onclick=()=>{try{localStorage.removeItem('planner_fondo')}catch{};if(tema.fondo==='imagen')tema.fondo='aurora';aplicarTema();pinta()};
   $('#cAuto').onchange=e=>ls.set('planner_auto',e.target.checked);
   $('#fCfg').onsubmit=e=>{e.preventDefault();ls.set('planner_cfg',{url:$('#cU').value.trim(),key:$('#cK').value.trim()});location.reload()};
   $('#bExp').onclick=async()=>{try{await navigator.clipboard.writeText(JSON.stringify(DB,null,1));toast('Respaldo copiado al portapapeles.')}catch{toast('No se pudo copiar.')}};

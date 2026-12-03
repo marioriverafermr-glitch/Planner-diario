@@ -97,6 +97,13 @@ Cada cambio en `index.html` que subás (por la web con *Add file → Upload file
 - **Comandos:** entiende frases como «para el día de mañana», «a fin de mes», «en la tarde», «3 pm»; los abonos encuentran la cuenta por nombre parcial del cliente y aceptan «pagó todo»; «recordame cobrarle a X el lunes» crea un recordatorio ligado a la cuenta.
 - **App instalable:** incluye `manifest.json` e íconos para instalarla desde Chrome.
 
+## Novedades de la versión 4
+
+- **Cotizaciones:** pestaña nueva con cliente, detalle, monto, moneda, fecha y estado (pendiente, aceptada, rechazada). El botón **Aceptar y pasar a cobros** la convierte en cuenta por cobrar. Requiere la tabla `cotizaciones` (incluida en `supabase/schema.sql`).
+- **Citas con monto:** al agendar una cita se puede indicar cuánto se va a cobrar; eso crea una cotización ligada a la cita.
+- **Estilo transparente:** en **Configuración → Apariencia → Estilo** se activa el modo de vidrio sobre un fondo; hay fondos incluidos y se puede subir una imagen propia (se guarda solo en ese dispositivo).
+- **Más comandos:** «Cita con Ana mañana a las 3 por 50 mil colones», «Cotización para Juan Pérez por 150 mil de diseño de logo», «Aceptar la cotización de Juan», «Pasar la cita con Ana para el lunes a las 10», «Mover el recordatorio del marchamo al 20», «Cancelar la reunión del viernes», «Marcar hecha la cita con Ana», «Ya llamé a Hacienda», «¿Cuánto me debe Juan Pérez?», «¿Qué citas tengo con Ana?», «¿Cuánto voy a cobrar esta semana?».
+
 ## Límites conocidos
 
 - Los avisos de recordatorios salen **mientras la app esté abierta** (en una pestaña o en la pantalla principal). Avisos con la app cerrada requieren notificaciones push con un servidor; se puede agregar después.

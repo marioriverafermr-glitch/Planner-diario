@@ -775,6 +775,8 @@ $('#bConf').onclick=()=>{
     <p class="sub">La imagen se guarda solo en este dispositivo.</p></div>
   <h2>Comandos</h2>
   <label class="chk"><input type="checkbox" id="cAuto"${(ls.get('planner_auto')??true)?' checked':''}><span>Guardar de una vez cuando el comando se entiende bien. Si se desmarca, siempre abre el formulario para revisar.</span></label>
+  <h2>Otras apps</h2>
+  <a class="btn" href="cubas/">Contador de cubas libres</a>
   <h2>Base de datos</h2>
   <p class="sub">${sb?'Conectado a la base compartida (Supabase).':'Modo local: los datos viven solo en este navegador.'} Para compartir datos entre dispositivos y personas, pegá aquí los datos de tu proyecto Supabase (o ponelos en el código, ver README).</p>
   <div class="fld"><label for="cU">Project URL</label><input id="cU" value="${esc(cfg.url||SUPABASE_URL)}" placeholder="https://xxxx.supabase.co"></div>

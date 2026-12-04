@@ -104,6 +104,10 @@ Cada cambio en `index.html` que subás (por la web con *Add file → Upload file
 - **Estilo transparente:** en **Configuración → Apariencia → Estilo** se activa el modo de vidrio sobre un fondo; hay fondos incluidos y se puede subir una imagen propia (se guarda solo en ese dispositivo).
 - **Más comandos:** «Cita con Ana mañana a las 3 por 50 mil colones», «Cotización para Juan Pérez por 150 mil de diseño de logo», «Aceptar la cotización de Juan», «Pasar la cita con Ana para el lunes a las 10», «Mover el recordatorio del marchamo al 20», «Cancelar la reunión del viernes», «Marcar hecha la cita con Ana», «Ya llamé a Hacienda», «¿Cuánto me debe Juan Pérez?», «¿Qué citas tengo con Ana?», «¿Cuánto voy a cobrar esta semana?».
 
+## App hermana: Contador de cubas libres
+
+En la carpeta `cubas/` hay una segunda app, publicada en `https://TU-USUARIO.github.io/planner-cxc/cubas/`. Es un contador manual de cubas libres por persona: se agregan personas y a cada una se le suma o resta con los botones **+** y **−**; el contador es acumulado y se reinicia a mano (por persona o todos). Usa la misma base de datos y los mismos usuarios (tabla `cubas_personas`), comparte la sesión y el tema del Planner, y se puede instalar como app aparte. Desde el Planner se abre en **Configuración → Otras apps**.
+
 ## Límites conocidos
 
 - Los avisos de recordatorios salen **mientras la app esté abierta** (en una pestaña o en la pantalla principal). Avisos con la app cerrada requieren notificaciones push con un servidor; se puede agregar después.

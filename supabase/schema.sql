@@ -57,13 +57,21 @@ create table if not exists public.cotizaciones (
   created_at timestamptz not null default now()
 );
 
+-- App hermana «Contador de cubas libres» (carpeta cubas/)
+create table if not exists public.cubas_personas (
+  id uuid primary key default gen_random_uuid(),
+  nombre text not null,
+  cantidad integer not null default 0 check (cantidad >= 0),
+  created_at timestamptz not null default now()
+);
+
 -- Seguridad: solo usuarios con sesión iniciada pueden leer y escribir.
 -- (Desactivá el registro público en Authentication → Sign In / Providers
 --  y creá los usuarios a mano, así solo entran las personas que vos invitás.)
 do $$
 declare t text;
 begin
-  foreach t in array array['citas','cxc','abonos','recordatorios','cotizaciones'] loop
+  foreach t in array array['citas','cxc','abonos','recordatorios','cotizaciones','cubas_personas'] loop
     execute format('alter table public.%I enable row level security', t);
     execute format('drop policy if exists "usuarios autenticados" on public.%I', t);
     execute format('create policy "usuarios autenticados" on public.%I for all to authenticated using (true) with check (true)', t);
@@ -71,7 +79,7 @@ begin
 end $$;
 
 -- Permiso base sobre las tablas para los usuarios con sesión (los proyectos nuevos de Supabase no lo dan solo)
-grant select, insert, update, delete on public.citas, public.cxc, public.abonos, public.recordatorios, public.cotizaciones to authenticated;
+grant select, insert, update, delete on public.citas, public.cxc, public.abonos, public.recordatorios, public.cotizaciones, public.cubas_personas to authenticated;
 
 -- Cambios en tiempo real (lo que uno guarda le aparece a los demás sin recargar)
-alter publication supabase_realtime add table public.citas, public.cxc, public.abonos, public.recordatorios, public.cotizaciones;
+alter publication supabase_realtime add table public.citas, public.cxc, public.abonos, public.recordatorios, public.cotizaciones, public.cubas_personas;

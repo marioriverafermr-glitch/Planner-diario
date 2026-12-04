@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Contador de cubas libres</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0f6e68">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* App hermana del Planner y CxC: mismo lenguaje visual, mismos temas (se leen del Planner) y misma base de datos. */
+:root{color-scheme:light dark;
+ --bg:light-dark(#f3f5f8,#0e1217);--card:light-dark(#ffffff,#181e26);--panel:light-dark(#eceff3,#222a34);--line:light-dark(#e1e5eb,#2a323d);
+ --ink:light-dark(#11151a,#eef1f5);--mute:light-dark(#5b6370,#9aa3b0);
+ --acc:light-dark(#0f6e68,#3cc7b9);--acc2:light-dark(#17867e,#86e2d8);--on-acc:light-dark(#ffffff,#06201d);
+ --bad:light-dark(#c8341b,#ff7a62);
+ --r:18px;--sh:0 1px 2px rgb(0 0 0/.05),0 6px 20px rgb(0 0 0/.06);--sh2:0 2px 6px rgb(0 0 0/.08),0 12px 32px rgb(0 0 0/.14)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root[data-acc=azul]{--acc:light-dark(#1d5fd6,#7aa7ff);--acc2:light-dark(#3f7ae6,#b3ccff);--on-acc:light-dark(#ffffff,#071a3d)}
+:root[data-acc=morado]{--acc:light-dark(#6b3fd4,#b097ff);--acc2:light-dark(#8460e2,#d3c5ff);--on-acc:light-dark(#ffffff,#1c0f45)}
+:root[data-acc=naranja]{--acc:light-dark(#b34a08,#ff9d57);--acc2:light-dark(#c75f17,#ffc699);--on-acc:light-dark(#ffffff,#3a1702)}
+:root[data-acc=rosa]{--acc:light-dark(#bd2866,#ff85b5);--acc2:light-dark(#cf4480,#ffbdd7);--on-acc:light-dark(#ffffff,#40081f)}
+:root[data-acc=grafito]{--acc:light-dark(#2f3945,#c9d2de);--acc2:light-dark(#465363,#e6ebf1);--on-acc:light-dark(#ffffff,#10151b)}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;padding-bottom:120px}
+h1,h2,h3{font-family:"Inter Tight",Inter,sans-serif;margin:0;text-wrap:balance}
+h1{font-size:clamp(24px,5vw,34px);font-weight:600;line-height:1.1}
+h2{font-size:18px;font-weight:600;margin:0 0 10px}
+header{display:flex;gap:12px;align-items:center;justify-content:space-between;padding:20px max(4vw,16px) 4px;max-width:760px;margin:auto}
+.sub{color:var(--mute);font-size:14px}
+.hbtns{display:flex;gap:8px;flex:none}
+.ib{width:44px;height:44px;border-radius:14px;border:0;background:var(--card);color:var(--ink);box-shadow:var(--sh);display:grid;place-items:center;cursor:pointer;text-decoration:none}
+main{max-width:760px;margin:auto;padding:4px max(4vw,16px)}
+.hero{background:linear-gradient(135deg,var(--acc),var(--acc2));color:var(--on-acc);border-radius:24px;padding:18px 20px;margin-top:14px;box-shadow:var(--sh);display:flex;align-items:end;justify-content:space-between;gap:12px}
+.hero span{font-size:14px}
+.hero b{display:block;font:600 clamp(40px,12vw,64px)/1 "Inter Tight",sans-serif;font-variant-numeric:tabular-nums}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin:18px 0 10px}
+.list{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.item{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 12px 10px 16px;background:var(--card);border-radius:var(--r);box-shadow:var(--sh)}
+.nom{font:500 17px Inter,sans-serif;color:var(--ink);background:none;border:0;padding:8px 0;text-align:left;cursor:pointer;overflow-wrap:anywhere;min-height:44px}
+.ctr{display:flex;align-items:center;gap:6px}
+.ctr output{min-width:2.4ch;text-align:center;font:600 28px/1 "Inter Tight",sans-serif;font-variant-numeric:tabular-nums}
+.rb{width:52px;height:52px;border-radius:50%;border:0;display:grid;place-items:center;cursor:pointer;flex:none}
+.rb.menos{background:var(--panel);color:var(--ink)}
+.rb.mas{background:var(--acc);color:var(--on-acc)}
+.rb:disabled{opacity:.4;cursor:default}
+.rb:active:not(:disabled){transform:scale(.94)}
+@media (prefers-reduced-motion:reduce){.rb:active:not(:disabled){transform:none}}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:8px 14px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:500 15px Inter,sans-serif;cursor:pointer;text-decoration:none}
+.btn.pri{background:var(--acc);color:var(--on-acc);border-color:var(--acc)}
+.btn.del{color:var(--bad)}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.empty{color:var(--mute);padding:14px;font-size:15px;background:var(--card);border-radius:var(--r);border:1px dashed var(--line)}
+.dock{position:fixed;left:0;right:0;bottom:0;z-index:5;padding:28px max(3vw,10px) calc(12px + env(safe-area-inset-bottom));background:linear-gradient(transparent,var(--bg) 30%);pointer-events:none}
+.dock form{pointer-events:auto;max-width:720px;margin-inline:auto;display:flex;gap:6px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:6px;box-shadow:var(--sh2)}
+.dock input{flex:1;border:0;background:none;font:16px Inter,sans-serif;color:var(--ink);padding:8px 14px;min-height:44px;border-radius:99px}
+.dock .btn{border-radius:99px;min-height:46px;padding-inline:18px}
+.ov{position:fixed;inset:0;background:rgb(0 0 0/.45);display:none;align-items:flex-start;justify-content:center;padding:4vh 12px;z-index:10;overflow-y:auto}
+.ov.show{display:flex}
+.dlg{background:var(--card);border-radius:22px;padding:20px;width:min(480px,100%);box-shadow:0 20px 60px rgb(0 0 0/.3)}
+.dlg h3{font-size:22px;margin-bottom:4px}
+.fld{display:grid;gap:4px;margin-top:12px}
+.fld label{font-size:13px;color:var(--mute)}
+.fld input{font:16px Inter,sans-serif;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--panel);color:var(--ink);min-height:44px;width:100%}
+.acts{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;margin-top:18px}
+.acts .del{margin-right:auto}
+.toast{position:fixed;top:14px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 14px;border-radius:16px;z-index:20;width:max-content;max-width:min(94vw,520px);display:none;flex-wrap:wrap;gap:8px;align-items:center;box-shadow:var(--sh2);font-size:15px}
+.toast span{flex:1 1 180px}
+.tb{font:600 14px Inter,sans-serif;color:var(--ink);background:var(--bg);border:0;border-radius:10px;padding:8px 12px;min-height:36px;cursor:pointer}
+.login{max-width:420px;margin:6vh auto;padding:20px;background:var(--card);border-radius:22px;box-shadow:var(--sh)}
+/* estilo transparente (se activa desde la Configuración del Planner) */
+#bg{position:fixed;inset:0;z-index:-1;display:none;background-size:cover;background-position:center}
+:root[data-estilo=glass] #bg{display:block}
+:root[data-estilo=glass]{--card:light-dark(rgb(255 255 255/.64),rgb(16 20 28/.58));--panel:light-dark(rgb(255 255 255/.5),rgb(255 255 255/.1));--line:light-dark(rgb(255 255 255/.6),rgb(255 255 255/.16));--sh:0 1px 2px rgb(0 0 0/.06),0 10px 30px rgb(0 0 0/.16)}
+:root[data-estilo=glass] :is(.item,.ib,.empty,.dock form,.dlg,.login,.btn:not(.pri)){-webkit-backdrop-filter:blur(26px) saturate(1.7);backdrop-filter:blur(26px) saturate(1.7);border:1px solid var(--line)}
+:root[data-estilo=glass] .dlg{background:light-dark(rgb(250 251 253/.86),rgb(18 22 30/.84))}
+:root[data-estilo=glass] .dock{background:none}
+:root[data-estilo=glass] :is(header h1,header .sub,main h2){color:#fff;text-shadow:0 1px 10px rgb(0 0 0/.5)}
+@media(max-width:600px){.ov{align-items:flex-end;padding:0}.dlg{width:100%;border-radius:24px 24px 0 0;padding-bottom:calc(20px + env(safe-area-inset-bottom))}.acts .btn{flex:1 1 auto}}
+</style>
+<script>try{const t=JSON.parse(localStorage.getItem('planner_tema'))||{},r=document.documentElement;if(t.modo&&t.modo!=='auto')r.dataset.theme=t.modo;if(t.acc&&t.acc!=='verde')r.dataset.acc=t.acc;if(t.estilo==='glass')r.dataset.estilo='glass'}catch(e){}</script>
+</head>
+<body>
+<div id="bg" aria-hidden="true"></div>
+<header>
+  <div><h1>Cubas libres</h1><div class="sub" id="modo">Modo local</div></div>
+  <div class="hbtns">
+    <a class="ib" href="../" aria-label="Ir al Planner y CxC" title="Ir al Planner y CxC"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M8 3v4M16 3v4"/></svg></a>
+    <button class="ib" id="bOut" aria-label="Cerrar sesión" title="Cerrar sesión" hidden><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 4H6a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h4M15 8l4 4-4 4M19 12H10"/></svg></button>
+  </div>
+</header>
+<main id="app"></main>
+
+<div class="dock" id="dock" hidden>
+  <form id="fAdd" autocomplete="off">
+    <input id="iNom" placeholder="Nombre de la persona" aria-label="Nombre de la persona" maxlength="60">
+    <button class="btn pri">Agregar</button>
+  </form>
+</div>
+
+<div class="ov" id="ov"><div class="dlg" id="dlg"></div></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script>
+{
+/* ============ CONFIGURACIÓN ============
+   Misma base de datos (Supabase) que el Planner y CxC. Si quedan vacías,
+   la app funciona en modo local (datos solo en este navegador). */
+const SUPABASE_URL = 'https://bioqxjdsojjndgeotwmh.supabase.co';
+const SUPABASE_ANON_KEY = 'sb_publishable_Z8QXm8J2ec2OTEh4oBy76w_L8os8-ER';
+/* ======================================= */
+
+const T='cubas_personas';
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ls={get(k){try{return JSON.parse(localStorage.getItem(k))}catch{return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
+const uid=()=>(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2));
+const fInt=n=>new Intl.NumberFormat('en-US').format(Number(n)||0);
+
+/* ---------- fondo del estilo transparente (mismos fondos que el Planner) ---------- */
+const mesh=(a,b,c,d,base)=>`radial-gradient(120% 85% at 0% 0%,${a} 0%,transparent 58%),radial-gradient(95% 75% at 100% 8%,${b} 0%,transparent 58%),radial-gradient(105% 85% at 85% 100%,${c} 0%,transparent 58%),radial-gradient(95% 95% at 8% 100%,${d} 0%,transparent 58%),${base}`;
+const FONDOS={aurora:mesh('#3b6cf6','#a855f7','#fb7185','#22c1c3','#1b1f4b'),duna:mesh('#ff9a3d','#ff5f6d','#7b3ff2','#ffc46b','#3a1c5c'),oceano:mesh('#0bb5a6','#1677ff','#0a2a6b','#7de3c8','#06243f'),
+  tema:mesh('var(--acc)','var(--acc2)','color-mix(in srgb,var(--acc) 55%,#0b1020)','color-mix(in srgb,var(--acc2) 70%,#ffffff)','color-mix(in srgb,var(--acc) 45%,#0b1020)')};
+{const t=ls.get('planner_tema')||{};let img=null;try{img=t.fondo==='imagen'&&localStorage.getItem('planner_fondo')}catch{}
+ $('#bg').style.background=img?`url("${img}") center/cover`:(FONDOS[t.fondo]||FONDOS.aurora);
+ const mt=document.querySelector('meta[name=theme-color]');if(mt)mt.content=t.estilo==='glass'?'#1b1f4b':getComputedStyle(document.body).backgroundColor}
+
+/* ---------- almacenamiento ---------- */
+let P=[];
+let sb=null;
+const cfg=ls.get('planner_cfg')||{};
+const URL_=SUPABASE_URL||cfg.url||'', KEY_=SUPABASE_ANON_KEY||cfg.key||'';
+if(URL_&&KEY_&&window.supabase){try{sb=window.supabase.createClient(URL_,KEY_)}catch(e){console.warn(e)}}
+const orden=()=>P.sort((a,b)=>(a.created_at||'').localeCompare(b.created_at||''));
+const store={
+  async load(){
+    if(!sb){P=ls.get('cubas_db')||[];orden();return}
+    const{data,error}=await sb.from(T).select('*');if(error)throw error;P=data;orden()
+  },
+  async insert(row){
+    if(!sb){row={id:uid(),created_at:new Date().toISOString(),...row};P.push(row);ls.set('cubas_db',P);return row}
+    const{data,error}=await sb.from(T).insert(row).select().single();if(error)throw error;P.push(data);return data
+  },
+  async update(id,patch){
+    if(sb){const{error}=await sb.from(T).update(patch).eq('id',id);if(error)throw error}
+    Object.assign(P.find(r=>r.id===id),patch);if(!sb)ls.set('cubas_db',P)
+  },
+  async remove(id){
+    if(sb){const{error}=await sb.from(T).delete().eq('id',id);if(error)throw error}
+    P=P.filter(r=>r.id!==id);if(!sb)ls.set('cubas_db',P)
+  }
+};
+
+function toast(m,acts=[],ms){const t=$('#toast');t.textContent='';const s=document.createElement('span');s.textContent=m;t.appendChild(s);
+  acts.forEach(a=>{const b=document.createElement('button');b.textContent=a.l;b.className='tb';b.onclick=()=>{t.style.display='none';a.fn()};t.appendChild(b)});
+  t.style.display='flex';clearTimeout(t._h);t._h=setTimeout(()=>t.style.display='none',ms||(acts.length?9000:3000))}
+const closeDlg=()=>$('#ov').classList.remove('show');
+$('#ov').addEventListener('click',e=>{if(e.target.id==='ov')closeDlg()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeDlg()});
+
+/* ---------- vista ---------- */
+const MENOS='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 12h14"/></svg>';
+const MAS='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>';
+function render(){
+  const total=P.reduce((s,p)=>s+Number(p.cantidad||0),0);
+  $('#app').innerHTML=`<div class="hero"><div><span>Total de cubas libres</span><b>${fInt(total)}</b></div><span>${P.length} persona(s)</span></div>
+   <div class="bar"><h2>Personas</h2>${P.length?'<button class="btn del" id="bReset">Reiniciar todos</button>':''}</div>
+   ${P.length?`<ul class="list">${P.map(p=>`<li class="item"><button class="nom" data-ed="${esc(p.id)}" title="Editar">${esc(p.nombre)}</button>
+     <div class="ctr"><button class="rb menos" data-d="-1" data-id="${esc(p.id)}" aria-label="Quitar una cuba a ${esc(p.nombre)}"${Number(p.cantidad)>0?'':' disabled'}>${MENOS}</button>
+     <output aria-label="Cubas de ${esc(p.nombre)}">${fInt(p.cantidad)}</output>
+     <button class="rb mas" data-d="1" data-id="${esc(p.id)}" aria-label="Sumar una cuba a ${esc(p.nombre)}">${MAS}</button></div></li>`).join('')}</ul>`
+   :'<div class="empty">Todavía no hay personas. Escribí un nombre abajo y presioná Agregar.</div>'}`;
+}
+$('#app').addEventListener('click',async e=>{
+  const b=e.target.closest('[data-d]');
+  if(b){const p=P.find(x=>x.id===b.dataset.id);if(!p)return;const n=Math.max(0,Number(p.cantidad||0)+Number(b.dataset.d)),prev=p.cantidad;
+    if(n===Number(prev))return;p.cantidad=n;render();
+    try{await store.update(p.id,{cantidad:n})}catch(err){p.cantidad=prev;render();toast('Error al guardar: '+err.message)}return}
+  const ed=e.target.closest('[data-ed]');
+  if(ed){editar(P.find(x=>x.id===ed.dataset.ed));return}
+  if(e.target.closest('#bReset')){
+    const b=e.target.closest('#bReset');
+    if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='¿Seguro? Tocá otra vez';setTimeout(()=>{if(b.isConnected){b.dataset.sure='';b.textContent='Reiniciar todos'}},4000);return}
+    const prev=P.map(p=>[p.id,p.cantidad]);
+    try{for(const p of P)if(Number(p.cantidad)!==0)await store.update(p.id,{cantidad:0});render();
+      toast('Contadores en cero.',[{l:'Deshacer',fn:async()=>{try{for(const[id,c]of prev)if(P.find(x=>x.id===id)&&Number(c)!==0)await store.update(id,{cantidad:c});render();toast('Deshecho.')}catch(err){toast('Error: '+err.message)}}}]);
+    }catch(err){render();toast('Error: '+err.message)}
+  }
+});
+$('#fAdd').onsubmit=async e=>{e.preventDefault();const v=$('#iNom').value.trim();if(!v)return;
+  if(P.some(p=>p.nombre.trim().toLowerCase()===v.toLowerCase())){toast('Ya hay una persona con ese nombre.');return}
+  try{await store.insert({nombre:v,cantidad:0});$('#iNom').value='';render()}catch(err){toast('Error al guardar: '+err.message)}};
+
+function editar(p){
+  if(!p)return;
+  $('#dlg').innerHTML=`<form id="fEd"><h3>Editar persona</h3>
+   <div class="fld"><label for="eN">Nombre *</label><input id="eN" value="${esc(p.nombre)}" required maxlength="60"></div>
+   <div class="fld"><label for="eC">Cubas libres</label><input id="eC" type="number" min="0" step="1" inputmode="numeric" value="${esc(p.cantidad)}" required></div>
+   <div class="acts"><button type="button" class="btn del" id="bDel">Eliminar</button><button type="button" class="btn" id="bCero">Poner en cero</button>
+   <button type="button" class="btn" id="bCan">Cancelar</button><button class="btn pri">Guardar</button></div></form>`;
+  $('#ov').classList.add('show');setTimeout(()=>$('#eN').focus(),30);
+  $('#bCan').onclick=closeDlg;
+  $('#bCero').onclick=()=>{$('#eC').value=0};
+  $('#fEd').onsubmit=async e=>{e.preventDefault();
+    try{await store.update(p.id,{nombre:$('#eN').value.trim()||p.nombre,cantidad:Math.max(0,Math.round(Number($('#eC').value)||0))});closeDlg();render();toast('Cambios guardados.')}catch(err){toast('Error al guardar: '+err.message)}};
+  const del=$('#bDel');del.onclick=async()=>{
+    if(del.dataset.sure!=='1'){del.dataset.sure='1';del.textContent='¿Seguro? Tocá otra vez';return}
+    try{await store.remove(p.id);closeDlg();render();toast('Eliminado.')}catch(err){toast('Error: '+err.message)}};
+}
+
+/* ---------- inicio ---------- */
+async function boot(){
+  if(sb){
+    const{data}=await sb.auth.getSession();
+    if(!data.session){
+      $('#app').innerHTML=`<form class="login" id="fLog"><h2>Ingresar</h2><p class="sub">Usá el mismo correo y clave del Planner y CxC.</p>
+      <div class="fld"><label for="lE">Correo</label><input id="lE" type="email" required autocomplete="username"></div>
+      <div class="fld"><label for="lP">Clave</label><input id="lP" type="password" required autocomplete="current-password"></div>
+      <div class="acts"><button class="btn pri">Entrar</button></div></form>`;
+      $('#fLog').onsubmit=async e=>{e.preventDefault();const{error}=await sb.auth.signInWithPassword({email:$('#lE').value,password:$('#lP').value});if(error)toast('No se pudo entrar: '+error.message);else location.reload()};
+      $('#modo').textContent='Base compartida · sin sesión';return;
+    }
+    $('#modo').textContent='Base compartida · '+data.session.user.email;
+    $('#bOut').hidden=false;$('#bOut').onclick=async()=>{await sb.auth.signOut();location.reload()};
+    let h;sb.channel('cubas').on('postgres_changes',{event:'*',schema:'public',table:T},()=>{clearTimeout(h);h=setTimeout(async()=>{try{await store.load();render()}catch{}},300)}).subscribe();
+  }else $('#modo').textContent='Modo local (datos en este navegador)';
+  $('#dock').hidden=false;
+  try{await store.load()}catch(err){toast('Error cargando datos: '+err.message)}
+  render();
+}
+boot();
+}
+</script>
+</body>
+</html>
